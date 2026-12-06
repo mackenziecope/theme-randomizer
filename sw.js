@@ -68,15 +68,16 @@ self.addEventListener('fetch', function(event) {
     event.respondWith(
       (async function() {
         try {
+          const cache = await caches.open(CACHE_NAME);
           const response = await fetch(request);
           if (response && response.ok) {
-            const cache = await caches.open(CACHE_NAME);
             await cache.put(new URL('./index.html', self.registration.scope), response.clone());
           }
           return response;
         } catch (error) {
-          return (await caches.match(new URL('./index.html', self.registration.scope))) ||
-            (await caches.match(new URL('./', self.registration.scope))) ||
+          const cache = await caches.open(CACHE_NAME);
+          return (await cache.match(new URL('./index.html', self.registration.scope))) ||
+            (await cache.match(new URL('./', self.registration.scope))) ||
             Response.error();
         }
       })()
@@ -90,12 +91,12 @@ self.addEventListener('fetch', function(event) {
 
   event.respondWith(
     (async function() {
-      const cachedResponse = await caches.match(request);
+      const cache = await caches.open(CACHE_NAME);
+      const cachedResponse = await cache.match(request);
       if (cachedResponse) return cachedResponse;
 
       const response = await fetch(request);
       if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
       return response;
