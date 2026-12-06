@@ -808,7 +808,7 @@
       setOptionControlsDisabled(true);
 
       try {
-        const animationDuration = 3000;
+        const animationDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3000;
         const animationInterval = 100;
         const startedAt = Date.now();
         let tick = 0;
