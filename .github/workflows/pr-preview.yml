@@ -1,0 +1,41 @@
+name: Pull request previews
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    # This personal project only needs previews for branches in this repository.
+    # Fork PRs are skipped because pull_request workflows do not receive write tokens for forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        if: github.event.action != 'closed'
+        uses: actions/checkout@v4
+
+      - name: Prepare preview files
+        if: github.event.action != 'closed'
+        run: |
+          mkdir -p preview-site
+          cp index.html manifest.json icon-192.png icon-512.png shirt*.png shirt*.gif preview-site/
+
+      - name: Publish or remove preview
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: ./preview-site/
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          pages-base-url: https://stylerift.com
+          wait-for-pages-deployment: true
+          qr-code: false
