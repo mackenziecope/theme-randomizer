@@ -278,7 +278,8 @@ function rollGraphic() {
       }
     }
 
-    window.addEventListener('touchend', triggerRandomizer);
+    // A click is generated for taps as well as mouse input. Listening to both
+    // touchend and click causes one mobile tap to trigger two rolls.
     window.addEventListener('click', triggerRandomizer);
 
     init();
