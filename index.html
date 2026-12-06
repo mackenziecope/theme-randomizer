@@ -163,6 +163,7 @@
     let themes = [];
     let activeAddOns = { fortnite: false, smash: false, silly: false };
     let isDouble = false;
+    let lastGraphic = 'shirt1.png';
 
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzY7xb-xILlwOw7IKtE_TCyYoF3u-Cnu04JgrJY5SDFU9faPN_7CAIv2vs1Yrg_TjqG/exec';
 
@@ -209,35 +210,42 @@
       root.style.setProperty('--btn-text', '#ffffff');
     }
 
-function rollGraphic() {
-      const roll = Math.random() * 100;
-      let file = 'shirt1.png';
-      if (roll < 1) {
-        file = 'shirt7.gif';
-      } else if (roll < 6) {
-        file = 'shirt6.gif';
-      } else if (roll < 20) {
-        file = 'shirt5.png';
-      } else if (roll < 40) {
-        file = 'shirt4.png';
-      } else if (roll < 60) {
-        file = 'shirt3.png';
-      } else if (roll < 80) {
-        file = 'shirt2.png';
-      } else {
-        file = 'shirt1.png';
+    function rollGraphic() {
+      // Keep the original rarity weights, but remove the previous graphic
+      // from this roll so the shirt always changes.
+      const graphics = [
+        { file: 'shirt7.gif', weight: 1 },
+        { file: 'shirt6.gif', weight: 5 },
+        { file: 'shirt5.png', weight: 14 },
+        { file: 'shirt4.png', weight: 20 },
+        { file: 'shirt3.png', weight: 20 },
+        { file: 'shirt2.png', weight: 20 },
+        { file: 'shirt1.png', weight: 20 }
+      ];
+      const availableGraphics = graphics.filter(graphic => graphic.file !== lastGraphic);
+      const totalWeight = availableGraphics.reduce((total, graphic) => total + graphic.weight, 0);
+      let roll = Math.random() * totalWeight;
+      let selectedGraphic = availableGraphics[availableGraphics.length - 1].file;
+
+      for (const graphic of availableGraphics) {
+        roll -= graphic.weight;
+        if (roll < 0) {
+          selectedGraphic = graphic.file;
+          break;
+        }
       }
-      document.getElementById('graphic-display').src = file;
+
+      lastGraphic = selectedGraphic;
+      document.getElementById('graphic-display').src = selectedGraphic;
     }
     
-      function triggerRandomizer() {
+    function triggerRandomizer() {
       if (themes.length === 0) return;
 
       rollGraphic();
       applyRandomAlgorithmicTheme();
 
       const displayBox = document.getElementById('display-box');
-
       const basePool = themes.filter(t => !t.keywords || t.keywords.trim() === '');
       let pool = [...basePool];
 
@@ -254,18 +262,11 @@ function rollGraphic() {
       }
 
       if (isDouble) {
-        let theme1 = pool[Math.floor(Math.random() * pool.length)];
-        let theme2 = null;
-        let attempts = 0;
-
-        do {
-          let candidate = pool[Math.floor(Math.random() * pool.length)];
-          if (candidate.category !== theme1.category) {
-            theme2 = candidate;
-            break;
-          }
-          attempts++;
-        } while (attempts < 100);
+        const theme1 = pool[Math.floor(Math.random() * pool.length)];
+        const distinctCategoryThemes = pool.filter(theme => theme.category !== theme1.category);
+        const theme2 = distinctCategoryThemes.length > 0
+          ? distinctCategoryThemes[Math.floor(Math.random() * distinctCategoryThemes.length)]
+          : null;
 
         if (theme2) {
           displayBox.innerHTML = `${theme1.term} <span style="opacity:0.4; font-size:1.4rem;"><br>+<br></span> ${theme2.term}`;
@@ -273,12 +274,13 @@ function rollGraphic() {
           displayBox.innerText = `${theme1.term} (No distinct category match found)`;
         }
       } else {
-        let selected = pool[Math.floor(Math.random() * pool.length)];
+        const selected = pool[Math.floor(Math.random() * pool.length)];
         displayBox.innerText = selected.term;
       }
     }
 
-    window.addEventListener('touchend', triggerRandomizer);
+    // A click is generated for taps as well as mouse input. Listening to both
+    // touchend and click causes one mobile tap to trigger two rolls.
     window.addEventListener('click', triggerRandomizer);
 
     init();
