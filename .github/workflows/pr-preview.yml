@@ -38,7 +38,7 @@ jobs:
           umbrella-dir: pr-preview
           # The action expects a bare domain, not a URL with https://.
           pages-base-url: stylerift.com
-          # Do not fail PR checks while Pages is being switched to gh-pages.
-          # GitHub Pages may take a short time to publish after the preview commit.
-          wait-for-pages-deployment: false
+          # Use a fine-grained PAT so the branch push triggers a Pages build.
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          wait-for-pages-deployment: true
           qr-code: false
