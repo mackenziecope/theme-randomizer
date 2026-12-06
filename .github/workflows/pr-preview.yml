@@ -28,7 +28,15 @@ jobs:
         if: github.event.action != 'closed'
         run: |
           mkdir -p preview-site
-          cp index.html manifest.json icon-192.png icon-512.png shirt*.png shirt*.gif preview-site/
+          find . -type f \\
+            \\( -name '*.html' -o -name '*.json' -o -name '*.webmanifest' \\
+            -o -name '*.png' -o -name '*.gif' -o -name '*.jpg' -o -name '*.jpeg' \\
+            -o -name '*.webp' -o -name '*.svg' -o -name '*.ico' \\
+            -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.xml' \\
+            -o -name '*.woff' -o -name '*.woff2' \\) \\
+            ! -path './.git/*' ! -path './.github/*' \\
+            ! -name 'CNAME' ! -name 'sw.js' \\
+            -print0 | xargs -0 -r cp --parents -t preview-site/
 
       - name: Publish or remove preview
         uses: rossjrw/pr-preview-action@v1
@@ -36,6 +44,9 @@ jobs:
           source-dir: ./preview-site/
           preview-branch: gh-pages
           umbrella-dir: pr-preview
-          pages-base-url: https://stylerift.com
-          wait-for-pages-deployment: true
+          # The action expects a bare domain, not a URL with https://.
+          pages-base-url: stylerift.com
+          # Do not fail PR checks while Pages is being switched to gh-pages.
+          # GitHub Pages may take a short time to publish after the preview commit.
+          wait-for-pages-deployment: false
           qr-code: false
