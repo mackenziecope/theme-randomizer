@@ -33,6 +33,7 @@ jobs:
         with:
           folder: public-site
           branch: gh-pages
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
           clean-exclude: pr-preview/
           force: false
           commit-message: "Deploy production site from main"
