@@ -1,0 +1,21 @@
+{
+  "name": "Style Rift",
+  "short_name": "StyleRift",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#280e06",
+  "theme_color": "#fabba8",
+  "description": "A minimal tool to quickly generate and randomize themes.",
+  "icons": [
+    {
+      "src": "shirt3.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "shirt3.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
