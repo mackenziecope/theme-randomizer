@@ -26,7 +26,15 @@ jobs:
       - name: Prepare production files
         run: |
           mkdir -p public-site
-          cp CNAME index.html manifest.json icon-192.png icon-512.png shirt*.png shirt*.gif sw.js public-site/
+          find . -type f \\
+            \\( -name 'CNAME' -o -name '.nojekyll' -o -name '*.html' \\
+            -o -name '*.json' -o -name '*.webmanifest' \\
+            -o -name '*.png' -o -name '*.gif' -o -name '*.jpg' -o -name '*.jpeg' \\
+            -o -name '*.webp' -o -name '*.svg' -o -name '*.ico' \\
+            -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.xml' \\
+            -o -name '*.woff' -o -name '*.woff2' \\) \\
+            ! -path './.git/*' ! -path './.github/*' \\
+            -print0 | xargs -0 -r cp --parents -t public-site/
 
       - name: Deploy to GitHub Pages branch
         uses: JamesIves/github-pages-deploy-action@v4
