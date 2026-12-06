@@ -1,3 +1,4 @@
+// Increment this version whenever a precached app-shell asset changes.
 const CACHE_NAME = 'theme-randomizer-cache-v2';
 const CACHE_PREFIX = 'theme-randomizer-cache-';
 
