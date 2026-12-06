@@ -1,0 +1,39 @@
+name: Publish production site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-style-rift
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # Always publish the production branch, even when this workflow is
+      # manually started from the default (dev) branch during initial setup.
+      - name: Check out production
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Prepare production files
+        run: |
+          mkdir -p public-site
+          find . -type f \( -name 'CNAME' -o -name '.nojekyll' -o -name '*.html' -o -name '*.json' -o -name '*.webmanifest' -o -name '*.png' -o -name '*.gif' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.svg' -o -name '*.ico' -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.xml' -o -name '*.woff' -o -name '*.woff2' \) ! -path './.git/*' ! -path './.github/*' -print0 | xargs -0 -r cp --parents -t public-site/
+
+      - name: Deploy to GitHub Pages branch
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: public-site
+          branch: gh-pages
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          clean-exclude: pr-preview/
+          force: false
+          commit-message: "Deploy production site from main"
