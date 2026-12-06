@@ -28,15 +28,7 @@ jobs:
         if: github.event.action != 'closed'
         run: |
           mkdir -p preview-site
-          find . -type f \\
-            \\( -name '*.html' -o -name '*.json' -o -name '*.webmanifest' \\
-            -o -name '*.png' -o -name '*.gif' -o -name '*.jpg' -o -name '*.jpeg' \\
-            -o -name '*.webp' -o -name '*.svg' -o -name '*.ico' \\
-            -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.xml' \\
-            -o -name '*.woff' -o -name '*.woff2' \\) \\
-            ! -path './.git/*' ! -path './.github/*' \\
-            ! -name 'CNAME' ! -name 'sw.js' \\
-            -print0 | xargs -0 -r cp --parents -t preview-site/
+          find . -type f \( -name '*.html' -o -name '*.json' -o -name '*.webmanifest' -o -name '*.png' -o -name '*.gif' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.svg' -o -name '*.ico' -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.xml' -o -name '*.woff' -o -name '*.woff2' \) ! -path './.git/*' ! -path './.github/*' ! -name 'CNAME' ! -name 'sw.js' -print0 | xargs -0 -r cp --parents -t preview-site/
 
       - name: Publish or remove preview
         uses: rossjrw/pr-preview-action@v1
