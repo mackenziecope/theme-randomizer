@@ -163,7 +163,7 @@
     let themes = [];
     let activeAddOns = { fortnite: false, smash: false, silly: false };
     let isDouble = false;
-    let lastGraphic = null;
+    let lastGraphic = 'shirt1.png';
 
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzY7xb-xILlwOw7IKtE_TCyYoF3u-Cnu04JgrJY5SDFU9faPN_7CAIv2vs1Yrg_TjqG/exec';
 
@@ -210,7 +210,7 @@
       root.style.setProperty('--btn-text', '#ffffff');
     }
 
-function rollGraphic() {
+    function rollGraphic() {
       // Keep the original rarity weights, but remove the previous graphic
       // from this roll so the shirt always changes.
       const graphics = [
