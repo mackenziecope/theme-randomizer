@@ -629,6 +629,7 @@
     let isRolling = false;
     let lastGraphic = 'shirt1.png';
     let deferredInstallPrompt = null;
+    let appInstalledInCurrentTab = false;
 
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzY7xb-xILlwOw7IKtE_TCyYoF3u-Cnu04JgrJY5SDFU9faPN_7CAIv2vs1Yrg_TjqG/exec';
 
@@ -860,10 +861,10 @@
     }
 
     function updateInstallButtonVisibility() {
-      const runningStandalone = isRunningStandalone();
-      installButton.hidden = runningStandalone;
+      const hideInstallUi = isRunningStandalone() || appInstalledInCurrentTab;
+      installButton.hidden = hideInstallUi;
 
-      if (runningStandalone) {
+      if (hideInstallUi) {
         deferredInstallPrompt = null;
         if (installDialog.open) installDialog.close();
       }
@@ -924,6 +925,7 @@
     });
 
     window.addEventListener('appinstalled', function() {
+      appInstalledInCurrentTab = true;
       deferredInstallPrompt = null;
       updateInstallButtonVisibility();
     });
