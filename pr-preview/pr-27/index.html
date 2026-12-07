@@ -787,7 +787,7 @@
       shirtStatus.dataset.rarity = selectedGraphic.rarity.toLowerCase();
 
       graphicDisplay.classList.remove('rare-drop');
-      if (selectedGraphic.weight <= 5) {
+      if (selectedGraphic.rarity === 'Epic' || selectedGraphic.rarity === 'Legendary') {
         void graphicDisplay.offsetWidth;
         graphicDisplay.classList.add('rare-drop');
       }
