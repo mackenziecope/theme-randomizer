@@ -622,6 +622,7 @@
     </section>
   </dialog>
 
+  <script src="./analytics.js"></script>
   <script>
     let themes = [];
     let activeAddOns = { fortnite: false, smash: false, silly: false };
@@ -644,6 +645,12 @@
     const installDialog = document.getElementById('install-dialog');
     const shareButton = document.getElementById('share-button');
     const shareStatus = document.getElementById('share-status');
+
+    function trackAnalytics(eventName, parameters) {
+      if (typeof window.trackStyleRiftEvent === 'function') {
+        window.trackStyleRiftEvent(eventName, parameters);
+      }
+    }
 
     async function init() {
       try {
@@ -684,6 +691,10 @@
         button.classList.toggle('active', isActive);
         button.setAttribute('aria-pressed', String(isActive));
         activeAddOns[filterKey] = isActive;
+        trackAnalytics('button_click', {
+          button_name: 'filter_' + filterKey,
+          enabled: isActive
+        });
       });
     });
 
@@ -700,6 +711,10 @@
       isDouble = !isDouble;
       doubleButton.classList.toggle('active', isDouble);
       doubleButton.setAttribute('aria-pressed', String(isDouble));
+      trackAnalytics('button_click', {
+        button_name: 'double_toggle',
+        enabled: isDouble
+      });
     });
 
     function applyRandomAlgorithmicTheme() {
@@ -736,7 +751,11 @@
       const first = pool[Math.floor(Math.random() * pool.length)];
 
       if (!isDouble) {
-        return { text: first.term };
+        return {
+          text: first.term,
+          terms: [first.term],
+          categories: [first.category || '']
+        };
       }
 
       const distinctCategoryThemes = pool.filter(function(theme) {
@@ -744,11 +763,21 @@
       });
 
       if (distinctCategoryThemes.length === 0) {
-        return { text: first.term + '\n\n(No distinct category match found)' };
+        return {
+          text: first.term + '\n\n(No distinct category match found)',
+          terms: [first.term],
+          categories: [first.category || ''],
+          double_fallback: true
+        };
       }
 
       const second = distinctCategoryThemes[Math.floor(Math.random() * distinctCategoryThemes.length)];
-      return { text: first.term + '\n+\n' + second.term };
+      return {
+        text: first.term + '\n+\n' + second.term,
+        terms: [first.term, second.term],
+        categories: [first.category || '', second.category || ''],
+        double_fallback: false
+      };
     }
 
     function rollGraphic() {
@@ -795,11 +824,14 @@
         void graphicDisplay.offsetWidth;
         graphicDisplay.classList.add('rare-drop');
       }
+
+      return selectedGraphic;
     }
 
     async function triggerRandomizer() {
       if (isRolling || themes.length === 0) return;
 
+      trackAnalytics('button_click', { button_name: 'roll' });
       const pool = getThemePool();
       if (pool.length === 0) {
         displayBox.textContent = 'No themes found for this selection';
@@ -829,9 +861,23 @@
           });
         }
 
-        displayBox.textContent = chooseSelection(pool).text;
-        rollGraphic();
+        const finalSelection = chooseSelection(pool);
+        displayBox.textContent = finalSelection.text;
+        const shirtDrop = rollGraphic();
         applyRandomAlgorithmicTheme();
+
+        trackAnalytics('theme_roll', {
+          theme_term: finalSelection.terms[0] || '',
+          second_theme: finalSelection.terms[1] || '',
+          theme_category: finalSelection.categories[0] || '',
+          second_category: finalSelection.categories[1] || '',
+          roll_type: isDouble ? 'double' : 'single',
+          double_fallback: Boolean(finalSelection.double_fallback),
+          filter_fortnite: activeAddOns.fortnite,
+          filter_smash: activeAddOns.smash,
+          filter_silly: activeAddOns.silly,
+          shirt_rarity: shirtDrop.rarity.toLowerCase()
+        });
       } finally {
         isRolling = false;
         rollArea.disabled = false;
@@ -892,6 +938,8 @@
         return;
       }
 
+      trackAnalytics('button_click', { button_name: 'install' });
+
       if (deferredInstallPrompt) {
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
@@ -899,6 +947,9 @@
         try {
           await promptEvent.prompt();
           const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome) {
+            trackAnalytics('install_prompt_result', { outcome: choice.outcome });
+          }
           if (choice && choice.outcome === 'accepted') {
             installButton.hidden = true;
           }
@@ -925,6 +976,7 @@
     });
 
     window.addEventListener('appinstalled', function() {
+      trackAnalytics('app_installed', { app_mode: 'browser' });
       appInstalledInCurrentTab = true;
       deferredInstallPrompt = null;
       updateInstallButtonVisibility();
@@ -976,6 +1028,7 @@
     }
 
     async function shareApp() {
+      trackAnalytics('button_click', { button_name: 'share' });
       const shareData = {
         title: 'Style Rift',
         text: 'Try a new theme with Style Rift!',
@@ -1007,6 +1060,13 @@
     shareButton.addEventListener('click', shareApp);
 
     updateInstallButtonVisibility();
+
+    const appMode = isRunningStandalone() ? 'pwa' : 'browser';
+    trackAnalytics('app_open', { app_mode: appMode });
+    trackAnalytics('page_view', {
+      page_title: document.title,
+      app_mode: appMode
+    });
 
     init();
 
