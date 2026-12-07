@@ -10,7 +10,6 @@ A lightweight theme randomizer with optional theme filters, double-theme rolls, 
 - Double rolls that use different categories when possible.
 - Random shirt drops and changing color palettes.
 - Browser sharing and install support.
-- Production-only usage analytics (GA4).
 
 ## Theme data
 
