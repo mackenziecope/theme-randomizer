@@ -8,7 +8,8 @@ Style Rift uses the Google Analytics 4 (GA4) Google tag directly. Google Tag Man
 2. Open **Admin → Data streams** and select the web stream for `stylerift.com`.
 3. Copy its Measurement ID. It starts with `G-`.
 4. In `analytics.js`, replace the empty `GA_MEASUREMENT_ID` value with that ID.
-5. Merge and publish the change through the normal `dev` → `main` release flow.
+5. Because `analytics.js` is part of the service-worker app-shell cache, increment `CACHE_NAME` in `sw.js` when changing the measurement ID (for example, from `theme-randomizer-cache-v3` to `theme-randomizer-cache-v4`).
+6. Merge and publish the change through the normal `dev` → `main` release flow.
 
 The ID is public site configuration, not a secret. Do not add service-account keys, API secrets, or other credentials to the repository.
 
