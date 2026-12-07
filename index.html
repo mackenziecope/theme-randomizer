@@ -519,7 +519,7 @@
 </head>
 <body>
   <header class="top-bar">
-    <button id="install-button" class="icon-button" type="button" aria-label="Install Style Rift" title="Install Style Rift">
+    <button id="install-button" class="icon-button" type="button" aria-label="Install Style Rift" title="Install Style Rift" hidden>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v13A1.75 1.75 0 0 1 17 20.25H7A1.75 1.75 0 0 1 5.25 18.5v-13A1.75 1.75 0 0 1 7 3.75Z" stroke="currentColor" stroke-width="1.6"/>
         <path d="M12 7v8m0 0 3-3m-3 3-3-3M10 17.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -854,10 +854,28 @@
     }
 
     function isRunningStandalone() {
-      return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const standaloneDisplayMode = typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: standalone)').matches;
+      return standaloneDisplayMode || navigator.standalone === true;
+    }
+
+    function updateInstallButtonVisibility() {
+      const runningStandalone = isRunningStandalone();
+      installButton.hidden = runningStandalone;
+
+      if (runningStandalone) {
+        deferredInstallPrompt = null;
+        if (installDialog.open) installDialog.close();
+      }
     }
 
     function showInstallInstructions(platform) {
+      // Never expose install guidance from inside the installed app.
+      if (isRunningStandalone()) {
+        updateInstallButtonVisibility();
+        return;
+      }
+
       document.getElementById('ios-instructions').hidden = platform !== 'ios';
       document.getElementById('android-instructions').hidden = platform !== 'android';
       document.getElementById('desktop-instructions').hidden = platform !== 'desktop';
@@ -868,6 +886,11 @@
     }
 
     installButton.addEventListener('click', async function() {
+      if (isRunningStandalone()) {
+        updateInstallButtonVisibility();
+        return;
+      }
+
       if (deferredInstallPrompt) {
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
@@ -890,14 +913,30 @@
 
     window.addEventListener('beforeinstallprompt', function(event) {
       event.preventDefault();
+
+      if (isRunningStandalone()) {
+        updateInstallButtonVisibility();
+        return;
+      }
+
       deferredInstallPrompt = event;
       installButton.hidden = false;
     });
 
     window.addEventListener('appinstalled', function() {
       deferredInstallPrompt = null;
-      installButton.hidden = true;
+      updateInstallButtonVisibility();
     });
+
+    // Keep the control in sync if the browser changes display mode.
+    if (typeof window.matchMedia === 'function') {
+      const standaloneDisplayMode = window.matchMedia('(display-mode: standalone)');
+      if (typeof standaloneDisplayMode.addEventListener === 'function') {
+        standaloneDisplayMode.addEventListener('change', updateInstallButtonVisibility);
+      } else if (typeof standaloneDisplayMode.addListener === 'function') {
+        standaloneDisplayMode.addListener(updateInstallButtonVisibility);
+      }
+    }
 
     document.getElementById('close-install-dialog').addEventListener('click', function() {
       installDialog.close();
@@ -965,9 +1004,7 @@
 
     shareButton.addEventListener('click', shareApp);
 
-    if (isRunningStandalone()) {
-      installButton.hidden = true;
-    }
+    updateInstallButtonVisibility();
 
     init();
 
