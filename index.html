@@ -909,8 +909,13 @@
 
     async function copyLinkToClipboard(url) {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(url);
-        return;
+        try {
+          await navigator.clipboard.writeText(url);
+          return;
+        } catch (error) {
+          // Fall back to the older copy method when clipboard permissions fail.
+          console.warn('Modern clipboard access failed; trying the fallback.', error);
+        }
       }
 
       const temporaryInput = document.createElement('textarea');
@@ -933,7 +938,8 @@
       const shareData = {
         title: 'Style Rift',
         text: 'Try a new theme with Style Rift!',
-        url: window.location.href
+        // Always share the public app, not a temporary PR-preview URL.
+        url: new URL('/', window.location.href).href
       };
 
       if (navigator.share) {
