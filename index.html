@@ -92,7 +92,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 2px;
     }
 
     #graphic-display {
@@ -109,6 +109,7 @@
 
     .shirt-status {
       min-height: 24px;
+      margin-top: -8px;
       padding: 4px 10px;
       border: 1px solid var(--btn-border);
       border-radius: 999px;
@@ -138,7 +139,7 @@
     }
 
     .app-title {
-      margin: 2px 0 0;
+      margin: 0;
       color: var(--text-color);
       font-size: clamp(2rem, 8vw, 2.65rem);
       font-weight: 900;
@@ -179,6 +180,7 @@
     }
 
     #display-box {
+      display: block;
       max-width: 100%;
       min-height: 1.3em;
       color: var(--text-color);
@@ -195,6 +197,7 @@
     }
 
     .roll-prompt {
+      display: block;
       color: var(--text-color);
       font-size: 0.82rem;
       opacity: 0.56;
@@ -531,8 +534,8 @@
     </section>
 
     <button id="roll-area" class="roll-area" type="button" aria-label="Roll a new theme" aria-busy="false" disabled>
-      <div id="display-box" aria-live="polite">Loading themes...</div>
-      <div id="roll-prompt" class="roll-prompt">Your next theme is just a tap away</div>
+      <span id="display-box" aria-live="polite">Loading themes...</span>
+      <span id="roll-prompt" class="roll-prompt">Your next theme is just a tap away</span>
     </button>
 
     <section class="options-panel" aria-label="Theme options">
@@ -545,10 +548,10 @@
         </div>
       </div>
 
-      <div id="shirt-status" class="shirt-status" data-rarity="common" aria-live="polite">Ready to roll</div>
-
       <button id="double-btn" class="double-btn" type="button" aria-pressed="false">Make it a double!</button>
     </section>
+
+    <div id="shirt-status" class="shirt-status" data-rarity="common" aria-live="polite">Ready to roll</div>
   </main>
 
   <footer class="footer">
@@ -749,15 +752,15 @@
 
     function rollGraphic() {
       const graphics = [
-        // Higher weights give rare shirts a better chance. The 200-point
-        // pool keeps the intended base odds at 2%, 8%, and 20%.
+        // Lucky and Pink have equal weights and a slightly higher base
+        // chance than each Common shirt. The weights total 202 points.
         { file: 'shirt7.gif', weight: 4, rarity: 'Legendary' },
         { file: 'shirt6.gif', weight: 16, rarity: 'Epic' },
         { file: 'shirt5.png', weight: 40, rarity: 'Lucky' },
-        { file: 'shirt4.png', weight: 35, rarity: 'Common' },
-        { file: 'shirt3.png', weight: 35, rarity: 'Common' },
-        { file: 'shirt2.png', weight: 35, rarity: 'Common' },
-        { file: 'shirt1.png', weight: 35, rarity: 'Common' }
+        { file: 'shirt4.png', weight: 40, rarity: 'Pink' },
+        { file: 'shirt3.png', weight: 34, rarity: 'Common' },
+        { file: 'shirt2.png', weight: 34, rarity: 'Common' },
+        { file: 'shirt1.png', weight: 34, rarity: 'Common' }
       ];
 
       const availableGraphics = graphics.filter(function(graphic) {
