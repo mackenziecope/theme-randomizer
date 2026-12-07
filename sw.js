@@ -1,5 +1,5 @@
 // Increment this version whenever a precached app-shell asset changes.
-const CACHE_NAME = 'theme-randomizer-cache-v3';
+const CACHE_NAME = 'theme-randomizer-cache-v4';
 const CACHE_PREFIX = 'theme-randomizer-cache-';
 
 const APP_SHELL = [
