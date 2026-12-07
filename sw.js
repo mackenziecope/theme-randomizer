@@ -21,6 +21,14 @@ const APP_SHELL_PATHS = new Set(
   })
 );
 
+// Only the site's real app entry points are navigation fallbacks. In
+// particular, PR previews share this domain but must never replace the
+// production index.html in the app-shell cache.
+const APP_SHELL_NAVIGATION_PATHS = new Set([
+  new URL('./', self.registration.scope).pathname,
+  new URL('./index.html', self.registration.scope).pathname
+]);
+
 self.addEventListener('install', function(event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
@@ -66,6 +74,8 @@ self.addEventListener('fetch', function(event) {
   }
 
   if (request.mode === 'navigate') {
+    if (!APP_SHELL_NAVIGATION_PATHS.has(requestUrl.pathname)) return;
+
     event.respondWith(
       (async function() {
         try {
