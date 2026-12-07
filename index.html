@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Theme Randomizer - Style Rift</title>
+  <meta name="theme-color" content="#0b0f19">
+  <title>Style Rift</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="./shirt3.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./shirt3.png">
@@ -15,279 +16,1010 @@
       --btn-bg: #1e293b;
       --btn-border: #334155;
       --btn-text: #e2e8f0;
+      --panel-bg: rgba(255, 255, 255, 0.035);
     }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
     body {
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0 18px;
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-      margin: 0;
-      justify-content: center;
       align-items: center;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       text-align: center;
-      user-select: none;
-      -webkit-user-select: none;
-      cursor: pointer;
       transition: background-color 0.4s ease, color 0.4s ease;
     }
-    .controls-container {
+
+    button {
+      font: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--text-color);
+      outline-offset: 3px;
+    }
+
+    .top-bar {
+      position: fixed;
+      z-index: 5;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+    }
+
+    .icon-button {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--btn-border);
+      border-radius: 14px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-button:hover {
+      transform: translateY(-2px);
+      border-color: var(--text-color);
+    }
+
+    .app-shell {
+      width: min(100%, 540px);
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 25px;
-      max-width: 90%;
-    }
-    .graphic-container {
-      display: flex;
       justify-content: center;
+      gap: clamp(18px, 3vh, 28px);
+      padding: 72px 0 22px;
+    }
+
+    .brand-section {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      margin-bottom: 4px;
+      gap: 2px;
     }
+
     #graphic-display {
-      max-width: 220px;
-      max-height: 220px;
-      width: auto;
-      height: auto;
+      display: block;
+      width: clamp(112px, 19vh, 172px);
+      height: clamp(112px, 19vh, 172px);
       object-fit: contain;
+      transition: transform 0.35s ease, filter 0.35s ease;
     }
-    .app-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
+
+    #graphic-display.rare-drop {
+      animation: rare-drop 1.25s ease;
+    }
+
+    .shirt-status {
+      min-height: 24px;
+      margin-top: -8px;
+      padding: 4px 10px;
+      border: 1px solid var(--btn-border);
+      border-radius: 999px;
+      color: var(--text-color);
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    .shirt-status[data-rarity="lucky"],
+    .shirt-status[data-rarity="epic"],
+    .shirt-status[data-rarity="legendary"] {
+      opacity: 1;
+    }
+
+    .shirt-status[data-rarity="epic"] {
+      border-color: #a78bfa;
+      color: #c4b5fd;
+    }
+
+    .shirt-status[data-rarity="legendary"] {
+      border-color: #fbbf24;
+      color: #fcd34d;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.12);
+    }
+
+    .app-title {
       margin: 0;
+      color: var(--text-color);
+      font-size: clamp(2rem, 8vw, 2.65rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
     }
-    .filters {
+
+    .roll-area {
+      width: 100%;
+      min-height: 176px;
+      padding: 28px 20px 22px;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+      gap: 16px;
+      border: 1px solid var(--btn-border);
+      border-radius: 24px;
+      background: var(--panel-bg);
+      color: var(--text-color);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
     }
+
+    .roll-area:hover:not(:disabled) {
+      border-color: var(--text-color);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .roll-area:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .roll-area:disabled {
+      cursor: wait;
+      opacity: 0.9;
+    }
+
+    #display-box {
+      display: block;
+      max-width: 100%;
+      min-height: 1.3em;
+      color: var(--text-color);
+      font-size: clamp(1.8rem, 6vw, 2.55rem);
+      font-weight: 780;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    .roll-area.is-rolling #display-box {
+      animation: roll-flicker 0.22s ease-in-out infinite alternate;
+      filter: blur(0.35px);
+    }
+
+    .roll-prompt {
+      display: block;
+      color: var(--text-color);
+      font-size: 0.82rem;
+      opacity: 0.56;
+    }
+
+    .options-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid var(--btn-border);
+      border-radius: 20px;
+      background: var(--panel-bg);
+    }
+
     .mix-section {
       display: flex;
       flex-direction: column;
-      gap: 6px;
       align-items: center;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 10px 14px;
-      border-radius: 16px;
-      border: 1px dashed var(--btn-border);
-      width: 100%;
-      box-sizing: border-box;
+      gap: 10px;
     }
+
     .mix-header {
-      font-size: 0.75rem;
+      color: var(--text-color);
+      font-size: 0.73rem;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      opacity: 0.58;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      opacity: 0.6;
-      font-weight: 700;
     }
-    .filter-btn {
+
+    .filters {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .filter-btn,
+    .double-btn {
+      border: 1px solid var(--btn-border);
+      border-radius: 999px;
       background: var(--btn-bg);
       color: var(--btn-text);
-      border: 1px solid var(--btn-border);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
+
+    .filter-btn {
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 550;
+    }
+
     .filter-btn.active {
+      border-color: var(--text-color);
       background: var(--text-color);
       color: var(--bg-color);
-      border-color: var(--text-color);
-      font-weight: 700;
+      font-weight: 750;
     }
-    .double-toggle button {
+
+    .double-btn {
+      align-self: center;
+      padding: 9px 17px;
+      border-style: dashed;
       background: transparent;
       color: var(--text-color);
-      border: 1px dashed var(--btn-border);
-      padding: 6px 16px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      opacity: 0.7;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      font-size: 0.84rem;
+      opacity: 0.78;
     }
-    .double-toggle button.active {
-      opacity: 1;
+
+    .double-btn.active {
       border-style: solid;
-      font-weight: 600;
       background: var(--btn-bg);
+      opacity: 1;
+      font-weight: 750;
     }
-    #display-box {
-      font-size: 2.3rem;
-      font-weight: 700;
-      padding: 20px;
-      max-width: 85%;
-      line-height: 1.3;
+
+    .filter-btn:disabled,
+    .double-btn:disabled {
+      cursor: wait;
+      opacity: 0.42;
     }
-    .sub-text {
+
+    .footer {
+      width: min(100%, 540px);
+      min-height: 54px;
+      margin-top: auto;
+      padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-top: 1px solid var(--btn-border);
+      color: var(--text-color);
+      font-size: 0.76rem;
+      opacity: 0.66;
+    }
+
+    .share-button {
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--btn-border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-color);
+      cursor: pointer;
+      font-size: 0.76rem;
+      opacity: 1;
+    }
+
+    .share-button:hover {
+      border-color: var(--text-color);
+    }
+
+    .share-status {
+      min-height: 1em;
+      color: var(--text-color);
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .install-dialog {
+      width: min(92vw, 440px);
+      max-width: 440px;
+      max-height: min(82vh, 680px);
+      overflow-y: auto;
+      padding: 24px;
+      border: 1px solid var(--btn-border);
+      border-radius: 24px;
+      background: #111827;
+      color: #e5e7eb;
+      text-align: left;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .install-dialog::backdrop {
+      background: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(5px);
+    }
+
+    .dialog-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .dialog-heading h2 {
+      margin: 0;
+      color: #f8fafc;
+      font-size: 1.22rem;
+    }
+
+    .dialog-close {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .dialog-intro {
+      margin: 0 0 18px;
+      color: #cbd5e1;
       font-size: 0.9rem;
-      opacity: 0.5;
-      margin-top: 15px;
+      line-height: 1.5;
+    }
+
+    .instruction-group h3 {
+      margin: 0 0 10px;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+
+    .steps {
+      margin: 0;
+      padding-left: 22px;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .steps li {
+      padding-left: 4px;
+      margin: 5px 0;
+    }
+
+    .phone-preview {
+      margin: 14px 0 16px;
+      padding: 12px;
+      border: 1px solid #334155;
+      border-radius: 15px;
+      background: #0b1220;
+    }
+
+    .preview-caption {
+      margin-bottom: 8px;
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .preview-row {
+      min-height: 39px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 9px;
+      color: #e2e8f0;
+      font-size: 0.84rem;
+    }
+
+    .preview-row + .preview-row {
+      margin-top: 4px;
+    }
+
+    .preview-row.highlight {
+      background: rgba(56, 189, 248, 0.13);
+      outline: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .preview-symbol {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #1e293b;
+      color: #7dd3fc;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .preview-arrow {
+      margin-left: auto;
+      color: #94a3b8;
+    }
+
+    .desktop-note {
+      padding: 14px;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      background: #0b1220;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    @keyframes roll-flicker {
+      from { opacity: 0.58; transform: translateY(2px) scale(0.985); }
+      to { opacity: 1; transform: translateY(-2px) scale(1.015); }
+    }
+
+    @keyframes rare-drop {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+      28% { transform: scale(1.12) rotate(-3deg); filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.8)); }
+      58% { transform: scale(0.98) rotate(2deg); filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.45)); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+    }
+
+    @media (max-height: 680px) {
+      .app-shell {
+        gap: 15px;
+        padding-top: 66px;
+      }
+
+      #graphic-display {
+        width: 105px;
+        height: 105px;
+      }
+
+      .roll-area {
+        min-height: 140px;
+        padding: 20px 16px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      body {
+        padding-right: 13px;
+        padding-left: 13px;
+      }
+
+      .options-panel {
+        padding: 13px 10px;
+      }
+
+      .filter-btn {
+        padding: 8px 11px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
+  <header class="top-bar">
+    <button id="install-button" class="icon-button" type="button" aria-label="Install Style Rift" title="Install Style Rift" hidden>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v13A1.75 1.75 0 0 1 17 20.25H7A1.75 1.75 0 0 1 5.25 18.5v-13A1.75 1.75 0 0 1 7 3.75Z" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 7v8m0 0 3-3m-3 3-3-3M10 17.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </header>
 
-  <div class="controls-container" onclick="event.stopPropagation()">
-    <div class="graphic-container">
-      <img id="graphic-display" src="shirt1.png" alt="Style Rift Graphic">
-    </div>
-    <h1 class="app-title">Style Rift</h1>
+  <main class="app-shell">
+    <section class="brand-section" aria-label="Style Rift">
+      <img id="graphic-display" src="shirt1.png" alt="Style Rift shirt graphic">
+      <h1 class="app-title">Style Rift</h1>
+    </section>
 
-    <div class="mix-section">
-      <span class="mix-header">Mix it up!</span>
-      <div class="filters">
-        <button class="filter-btn" data-filter="fortnite">Fortnite</button>
-        <button class="filter-btn" data-filter="smash">Smash Bros</button>
-        <button class="filter-btn" data-filter="silly">With a twist!</button>
+    <button id="roll-area" class="roll-area" type="button" aria-label="Roll a new theme" aria-busy="false" disabled>
+      <span id="display-box" aria-live="polite">Loading themes...</span>
+      <span id="roll-prompt" class="roll-prompt">Your next theme is just a tap away</span>
+    </button>
+
+    <section class="options-panel" aria-label="Theme options">
+      <div class="mix-section">
+        <span class="mix-header">Mix it up!</span>
+        <div class="filters">
+          <button class="filter-btn" type="button" data-filter="fortnite" aria-pressed="false">Fortnite</button>
+          <button class="filter-btn" type="button" data-filter="smash" aria-pressed="false">Smash Bros</button>
+          <button class="filter-btn" type="button" data-filter="silly" aria-pressed="false">With a twist!</button>
+        </div>
       </div>
-    </div>
 
-    <div class="double-toggle">
-      <button id="double-btn" onclick="toggleDouble()">Make it a double!</button>
-    </div>
-  </div>
+      <button id="double-btn" class="double-btn" type="button" aria-pressed="false">Make it a double!</button>
+    </section>
 
-  <div id="display-box">Loading themes...</div>
-  <div class="sub-text">Tap anywhere to randomize</div>
+    <div id="shirt-status" class="shirt-status" data-rarity="common" aria-live="polite">Ready to roll</div>
+  </main>
+
+  <footer class="footer">
+    <span><strong>Style Rift</strong> · Created by Mack Cope</span>
+    <button id="share-button" class="share-button" type="button" aria-label="Share Style Rift">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Share
+    </button>
+    <span id="share-status" class="share-status" role="status" aria-live="polite"></span>
+  </footer>
+
+  <dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
+    <div class="dialog-heading">
+      <h2 id="install-title">Take Style Rift with you</h2>
+      <button id="close-install-dialog" class="dialog-close" type="button" aria-label="Close install instructions">✕</button>
+    </div>
+    <p id="install-intro" class="dialog-intro">Add Style Rift to your home screen for a handy, app-like shortcut.</p>
+
+    <section id="ios-instructions" class="instruction-group" hidden>
+      <h3>On iPhone or iPad</h3>
+      <ol class="steps">
+        <li>Open this page in <strong>Safari</strong>.</li>
+        <li>Tap the <strong>Share</strong> icon in Safari's toolbar.</li>
+        <li>Scroll the share sheet and choose <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong> to finish.</li>
+      </ol>
+      <div class="phone-preview" aria-label="Illustration of the iOS Safari share sheet">
+        <div class="preview-caption">Safari share sheet · example</div>
+        <div class="preview-row">
+          <span class="preview-symbol">↑</span>
+          <span>Share</span>
+        </div>
+        <div class="preview-row highlight">
+          <span class="preview-symbol">＋</span>
+          <span>Add to Home Screen</span>
+          <span class="preview-arrow">›</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="android-instructions" class="instruction-group" hidden>
+      <h3>On Android</h3>
+      <ol class="steps">
+        <li>Open this page in <strong>Chrome</strong>.</li>
+        <li>Tap the <strong>three-dot menu</strong> in the top-right corner.</li>
+        <li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+        <li>Follow the prompt to finish.</li>
+      </ol>
+      <div class="phone-preview" aria-label="Illustration of the Android Chrome menu">
+        <div class="preview-caption">Chrome menu · example</div>
+        <div class="preview-row">
+          <span class="preview-symbol">⋮</span>
+          <span>Chrome menu</span>
+        </div>
+        <div class="preview-row highlight">
+          <span class="preview-symbol">＋</span>
+          <span>Install app / Add to Home screen</span>
+          <span class="preview-arrow">›</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="desktop-instructions" class="instruction-group" hidden>
+      <h3>Install from your phone</h3>
+      <div class="desktop-note">Open <strong>stylerift.com</strong> on your phone and follow the instructions to save it to your home screen.</div>
+    </section>
+  </dialog>
 
   <script>
     let themes = [];
     let activeAddOns = { fortnite: false, smash: false, silly: false };
     let isDouble = false;
+    let isRolling = false;
     let lastGraphic = 'shirt1.png';
+    let deferredInstallPrompt = null;
+    let appInstalledInCurrentTab = false;
 
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzY7xb-xILlwOw7IKtE_TCyYoF3u-Cnu04JgrJY5SDFU9faPN_7CAIv2vs1Yrg_TjqG/exec';
 
+    const displayBox = document.getElementById('display-box');
+    const rollArea = document.getElementById('roll-area');
+    const rollPrompt = document.getElementById('roll-prompt');
+    const graphicDisplay = document.getElementById('graphic-display');
+    const shirtStatus = document.getElementById('shirt-status');
+    const doubleButton = document.getElementById('double-btn');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const installButton = document.getElementById('install-button');
+    const installDialog = document.getElementById('install-dialog');
+    const shareButton = document.getElementById('share-button');
+    const shareStatus = document.getElementById('share-status');
+
     async function init() {
       try {
-        const response = await fetch(APPS_SCRIPT_URL);
-        const data = await response.json();
-        if (data && data.length > 0) {
-          themes = data;
-          document.getElementById('display-box').innerText = "Tap anywhere to randomize";
+        const response = await fetch(APPS_SCRIPT_URL, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('Theme service returned HTTP ' + response.status);
         }
-      } catch (err) {
-        document.getElementById('display-box').innerText = "Error loading themes.";
-        console.error(err);
+
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('The theme service returned no themes.');
+        }
+
+        themes = data.filter(function(theme) {
+          return theme && typeof theme.term === 'string' && theme.term.trim() !== '';
+        });
+
+        if (themes.length === 0) {
+          throw new Error('The theme service did not return any usable themes.');
+        }
+
+        displayBox.textContent = 'Tap to roll a theme';
+        rollPrompt.textContent = 'Tap this card to roll';
+        rollArea.disabled = false;
+      } catch (error) {
+        displayBox.textContent = 'Could not load themes.';
+        rollPrompt.textContent = 'Check your connection and refresh to try again';
+        console.error(error);
       }
     }
 
-    const filterButtons = document.querySelectorAll('.mix-section .filter-btn');
-    filterButtons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        btn.classList.toggle('active');
-        const filterKey = btn.getAttribute('data-filter');
-        activeAddOns[filterKey] = btn.classList.contains('active');
+    filterButtons.forEach(function(button) {
+      button.addEventListener('click', function() {
+        if (isRolling) return;
+
+        const filterKey = button.getAttribute('data-filter');
+        const isActive = !button.classList.contains('active');
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+        activeAddOns[filterKey] = isActive;
       });
     });
 
-    function toggleDouble() {
-      isDouble = !isDouble;
-      const doubleBtn = document.getElementById('double-btn');
-      if (isDouble) {
-        doubleBtn.classList.add('active');
-      } else {
-        doubleBtn.classList.remove('active');
-      }
+    function setOptionControlsDisabled(disabled) {
+      filterButtons.forEach(function(button) {
+        button.disabled = disabled;
+      });
+      doubleButton.disabled = disabled;
     }
+
+    doubleButton.addEventListener('click', function() {
+      if (isRolling) return;
+
+      isDouble = !isDouble;
+      doubleButton.classList.toggle('active', isDouble);
+      doubleButton.setAttribute('aria-pressed', String(isDouble));
+    });
 
     function applyRandomAlgorithmicTheme() {
       const hue = Math.floor(Math.random() * 360);
       const root = document.documentElement;
-      root.style.setProperty('--bg-color', `hsl(${hue}, 75%, 9%)`);
-      root.style.setProperty('--text-color', `hsl(${hue}, 90%, 82%)`);
-      root.style.setProperty('--btn-bg', `hsl(${hue}, 60%, 18%)`);
-      root.style.setProperty('--btn-border', `hsl(${hue}, 50%, 32%)`);
+      root.style.setProperty('--bg-color', 'hsl(' + hue + ', 75%, 9%)');
+      root.style.setProperty('--text-color', 'hsl(' + hue + ', 90%, 82%)');
+      root.style.setProperty('--btn-bg', 'hsl(' + hue + ', 60%, 18%)');
+      root.style.setProperty('--btn-border', 'hsl(' + hue + ', 50%, 32%)');
       root.style.setProperty('--btn-text', '#ffffff');
     }
 
+    function getThemePool() {
+      const pool = new Set();
+
+      themes.forEach(function(theme) {
+        const keywords = typeof theme.keywords === 'string' ? theme.keywords.trim().toLowerCase() : '';
+        if (!keywords) pool.add(theme);
+      });
+
+      Object.keys(activeAddOns).forEach(function(key) {
+        if (!activeAddOns[key]) return;
+
+        themes.forEach(function(theme) {
+          const keywords = typeof theme.keywords === 'string' ? theme.keywords.toLowerCase() : '';
+          if (keywords.includes(key)) pool.add(theme);
+        });
+      });
+
+      return Array.from(pool);
+    }
+
+    function chooseSelection(pool) {
+      const first = pool[Math.floor(Math.random() * pool.length)];
+
+      if (!isDouble) {
+        return { text: first.term };
+      }
+
+      const distinctCategoryThemes = pool.filter(function(theme) {
+        return theme.category !== first.category;
+      });
+
+      if (distinctCategoryThemes.length === 0) {
+        return { text: first.term + '\n\n(No distinct category match found)' };
+      }
+
+      const second = distinctCategoryThemes[Math.floor(Math.random() * distinctCategoryThemes.length)];
+      return { text: first.term + '\n+\n' + second.term };
+    }
+
     function rollGraphic() {
-      // Keep the original rarity weights, but remove the previous graphic
-      // from this roll so the shirt always changes.
       const graphics = [
-        { file: 'shirt7.gif', weight: 1 },
-        { file: 'shirt6.gif', weight: 5 },
-        { file: 'shirt5.png', weight: 14 },
-        { file: 'shirt4.png', weight: 20 },
-        { file: 'shirt3.png', weight: 20 },
-        { file: 'shirt2.png', weight: 20 },
-        { file: 'shirt1.png', weight: 20 }
+        // Lucky and Pink have equal weights and a slightly higher base
+        // chance than each Common shirt. The weights total 202 points.
+        { file: 'shirt7.gif', weight: 4, rarity: 'Legendary' },
+        { file: 'shirt6.gif', weight: 16, rarity: 'Epic' },
+        { file: 'shirt5.png', weight: 40, rarity: 'Lucky' },
+        { file: 'shirt4.png', weight: 40, rarity: 'Pink' },
+        { file: 'shirt3.png', weight: 34, rarity: 'Common' },
+        { file: 'shirt2.png', weight: 34, rarity: 'Common' },
+        { file: 'shirt1.png', weight: 34, rarity: 'Common' }
       ];
-      const availableGraphics = graphics.filter(graphic => graphic.file !== lastGraphic);
-      const totalWeight = availableGraphics.reduce((total, graphic) => total + graphic.weight, 0);
+
+      const availableGraphics = graphics.filter(function(graphic) {
+        return graphic.file !== lastGraphic;
+      });
+      const totalWeight = availableGraphics.reduce(function(total, graphic) {
+        return total + graphic.weight;
+      }, 0);
+
       let roll = Math.random() * totalWeight;
-      let selectedGraphic = availableGraphics[availableGraphics.length - 1].file;
+      let selectedGraphic = availableGraphics[availableGraphics.length - 1];
 
       for (const graphic of availableGraphics) {
         roll -= graphic.weight;
         if (roll < 0) {
-          selectedGraphic = graphic.file;
+          selectedGraphic = graphic;
           break;
         }
       }
 
-      lastGraphic = selectedGraphic;
-      document.getElementById('graphic-display').src = selectedGraphic;
+      lastGraphic = selectedGraphic.file;
+      graphicDisplay.src = selectedGraphic.file;
+      graphicDisplay.alt = selectedGraphic.rarity + ' shirt drop';
+
+      const chance = (selectedGraphic.weight / totalWeight) * 100;
+      shirtStatus.textContent = selectedGraphic.rarity + ' shirt · ' + chance.toFixed(1) + '% chance';
+      shirtStatus.dataset.rarity = selectedGraphic.rarity.toLowerCase();
+
+      graphicDisplay.classList.remove('rare-drop');
+      if (selectedGraphic.rarity === 'Epic' || selectedGraphic.rarity === 'Legendary') {
+        void graphicDisplay.offsetWidth;
+        graphicDisplay.classList.add('rare-drop');
+      }
     }
-    
-    function triggerRandomizer() {
-      if (themes.length === 0) return;
 
-      rollGraphic();
-      applyRandomAlgorithmicTheme();
+    async function triggerRandomizer() {
+      if (isRolling || themes.length === 0) return;
 
-      const displayBox = document.getElementById('display-box');
-      const basePool = themes.filter(t => !t.keywords || t.keywords.trim() === '');
-      let pool = [...basePool];
-
-      Object.keys(activeAddOns).forEach(key => {
-        if (activeAddOns[key]) {
-          const addOnPool = themes.filter(t => t.keywords && t.keywords.toLowerCase().includes(key));
-          pool = [...pool, ...addOnPool];
-        }
-      });
-
+      const pool = getThemePool();
       if (pool.length === 0) {
-        displayBox.innerText = "No themes found for this selection";
+        displayBox.textContent = 'No themes found for this selection';
         return;
       }
 
-      if (isDouble) {
-        const theme1 = pool[Math.floor(Math.random() * pool.length)];
-        const distinctCategoryThemes = pool.filter(theme => theme.category !== theme1.category);
-        const theme2 = distinctCategoryThemes.length > 0
-          ? distinctCategoryThemes[Math.floor(Math.random() * distinctCategoryThemes.length)]
-          : null;
+      isRolling = true;
+      rollArea.disabled = true;
+      rollArea.setAttribute('aria-busy', 'true');
+      rollArea.classList.add('is-rolling');
+      displayBox.setAttribute('aria-live', 'off');
+      rollPrompt.textContent = 'Picking your next theme...';
+      setOptionControlsDisabled(true);
 
-        if (theme2) {
-          displayBox.innerHTML = `${theme1.term} <span style="opacity:0.4; font-size:1.4rem;"><br>+<br></span> ${theme2.term}`;
-        } else {
-          displayBox.innerText = `${theme1.term} (No distinct category match found)`;
+      try {
+        const animationDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500;
+        const animationInterval = 100;
+        const startedAt = Date.now();
+        let tick = 0;
+
+        while (Date.now() - startedAt < animationDuration) {
+          displayBox.textContent = chooseSelection(pool).text;
+          if (tick % 3 === 0) applyRandomAlgorithmicTheme();
+          tick += 1;
+          await new Promise(function(resolve) {
+            window.setTimeout(resolve, animationInterval);
+          });
         }
-      } else {
-        const selected = pool[Math.floor(Math.random() * pool.length)];
-        displayBox.innerText = selected.term;
+
+        displayBox.textContent = chooseSelection(pool).text;
+        rollGraphic();
+        applyRandomAlgorithmicTheme();
+      } finally {
+        isRolling = false;
+        rollArea.disabled = false;
+        rollArea.setAttribute('aria-busy', 'false');
+        rollArea.classList.remove('is-rolling');
+        displayBox.setAttribute('aria-live', 'polite');
+        rollPrompt.textContent = 'Tap this card to roll again';
+        setOptionControlsDisabled(false);
       }
     }
 
-    // A click is generated for taps as well as mouse input. Listening to both
-    // touchend and click causes one mobile tap to trigger two rolls.
-    window.addEventListener('click', triggerRandomizer);
+    rollArea.addEventListener('click', triggerRandomizer);
+
+    function getInstallPlatform() {
+      const userAgent = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) return 'ios';
+      if (/Android/i.test(userAgent)) return 'android';
+      return 'desktop';
+    }
+
+    function isRunningStandalone() {
+      const standaloneDisplayMode = typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: standalone)').matches;
+      return standaloneDisplayMode || navigator.standalone === true;
+    }
+
+    function updateInstallButtonVisibility() {
+      const hideInstallUi = isRunningStandalone() || appInstalledInCurrentTab;
+      installButton.hidden = hideInstallUi;
+
+      if (hideInstallUi) {
+        deferredInstallPrompt = null;
+        if (installDialog.open) installDialog.close();
+      }
+    }
+
+    function showInstallInstructions(platform) {
+      // Never expose install guidance from inside the installed app.
+      if (isRunningStandalone()) {
+        updateInstallButtonVisibility();
+        return;
+      }
+
+      document.getElementById('ios-instructions').hidden = platform !== 'ios';
+      document.getElementById('android-instructions').hidden = platform !== 'android';
+      document.getElementById('desktop-instructions').hidden = platform !== 'desktop';
+
+      if (!installDialog.open) {
+        installDialog.showModal();
+      }
+    }
+
+    installButton.addEventListener('click', async function() {
+      if (isRunningStandalone()) {
+        updateInstallButtonVisibility();
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            installButton.hidden = true;
+          }
+        } catch (error) {
+          console.error('The install prompt could not be opened.', error);
+          showInstallInstructions(getInstallPlatform());
+        }
+        return;
+      }
+
+      showInstallInstructions(getInstallPlatform());
+    });
+
+    window.addEventListener('beforeinstallprompt', function(event) {
+      event.preventDefault();
+
+      if (isRunningStandalone()) {
+        updateInstallButtonVisibility();
+        return;
+      }
+
+      deferredInstallPrompt = event;
+      installButton.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', function() {
+      appInstalledInCurrentTab = true;
+      deferredInstallPrompt = null;
+      updateInstallButtonVisibility();
+    });
+
+    // Keep the control in sync if the browser changes display mode.
+    if (typeof window.matchMedia === 'function') {
+      const standaloneDisplayMode = window.matchMedia('(display-mode: standalone)');
+      if (typeof standaloneDisplayMode.addEventListener === 'function') {
+        standaloneDisplayMode.addEventListener('change', updateInstallButtonVisibility);
+      } else if (typeof standaloneDisplayMode.addListener === 'function') {
+        standaloneDisplayMode.addListener(updateInstallButtonVisibility);
+      }
+    }
+
+    document.getElementById('close-install-dialog').addEventListener('click', function() {
+      installDialog.close();
+    });
+
+    installDialog.addEventListener('click', function(event) {
+      if (event.target === installDialog) installDialog.close();
+    });
+
+    async function copyLinkToClipboard(url) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(url);
+          return;
+        } catch (error) {
+          // Fall back to the older copy method when clipboard permissions fail.
+          console.warn('Modern clipboard access failed; trying the fallback.', error);
+        }
+      }
+
+      const temporaryInput = document.createElement('textarea');
+      temporaryInput.value = url;
+      temporaryInput.setAttribute('readonly', '');
+      temporaryInput.style.position = 'fixed';
+      temporaryInput.style.opacity = '0';
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+
+      const copied = document.execCommand('copy');
+      temporaryInput.remove();
+
+      if (!copied) {
+        throw new Error('Clipboard access is unavailable.');
+      }
+    }
+
+    async function shareApp() {
+      const shareData = {
+        title: 'Style Rift',
+        text: 'Try a new theme with Style Rift!',
+        // Always share the public app, not a temporary PR-preview URL.
+        url: new URL('/', window.location.href).href
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        await copyLinkToClipboard(shareData.url);
+        shareStatus.textContent = 'Link copied!';
+        window.setTimeout(function() {
+          shareStatus.textContent = '';
+        }, 2200);
+      } catch (error) {
+        shareStatus.textContent = 'Copy the page URL to share it.';
+        console.error(error);
+      }
+    }
+
+    shareButton.addEventListener('click', shareApp);
+
+    updateInstallButtonVisibility();
 
     init();
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      window.addEventListener('load', async function() {
+        try {
+          const registration = await navigator.serviceWorker.register('./sw.js', {
+            updateViaCache: 'none'
+          });
+          await registration.update();
+        } catch (error) {
+          console.error('Service worker registration failed.', error);
+        }
       });
     }
   </script>
