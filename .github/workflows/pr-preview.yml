@@ -1,0 +1,44 @@
+name: Pull request previews
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    # This personal project only needs previews for branches in this repository.
+    # Fork PRs are skipped because pull_request workflows do not receive write tokens for forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        if: github.event.action != 'closed'
+        uses: actions/checkout@v4
+
+      - name: Prepare preview files
+        if: github.event.action != 'closed'
+        run: |
+          mkdir -p preview-site
+          find . -type f \( -name '*.html' -o -name '*.json' -o -name '*.webmanifest' -o -name '*.png' -o -name '*.gif' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.svg' -o -name '*.ico' -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.xml' -o -name '*.woff' -o -name '*.woff2' \) ! -path './.git/*' ! -path './.github/*' ! -name 'CNAME' ! -name 'sw.js' -print0 | xargs -0 -r cp --parents -t preview-site/
+
+      - name: Publish or remove preview
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: ./preview-site/
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          # The action expects a bare domain, not a URL with https://.
+          pages-base-url: stylerift.com
+          # Use a fine-grained PAT so the branch push triggers a Pages build.
+          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          wait-for-pages-deployment: true
+          qr-code: false
