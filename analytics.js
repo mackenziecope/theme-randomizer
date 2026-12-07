@@ -5,8 +5,8 @@
  * (format: G-XXXXXXXXXX). Leave it blank to keep analytics disabled.
  *
  * Events are sent only from the production domain and never from PR previews
- * or local development. No user IDs, email addresses, or other personal data
- * are collected by this helper.
+ * or local development. The helper sends app event metadata and selected theme
+ * labels, not user IDs or form data. Keep personal information out of the theme feed.
  */
 (function initializeStyleRiftAnalytics() {
   const GA_MEASUREMENT_ID = '';
