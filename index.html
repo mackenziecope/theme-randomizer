@@ -1065,6 +1065,7 @@
     trackAnalytics('app_open', { app_mode: appMode });
     trackAnalytics('page_view', {
       page_title: document.title,
+      page_location: window.location.origin + window.location.pathname,
       app_mode: appMode
     });
 
