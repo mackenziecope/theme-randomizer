@@ -1,20 +1,9 @@
-/*
- * Style Rift analytics
- *
- * Set GA_MEASUREMENT_ID to the Measurement ID from the GA4 web data stream
- * (format: G-XXXXXXXXXX). Leave it blank to keep analytics disabled.
- *
- * Events are sent only from the production domain and never from PR previews
- * or local development. The helper sends app event metadata and selected theme
- * labels, not user IDs or form data. Keep personal information out of the theme feed.
- */
 (function initializeStyleRiftAnalytics() {
   const GA_MEASUREMENT_ID = 'G-QYWNMG49KG';
   const isProductionHost = window.location.hostname.toLowerCase() === 'stylerift.com';
   const isPullRequestPreview = /^\/pr-preview\//.test(window.location.pathname);
   const hasValidMeasurementId = /^G-[A-Z0-9]{6,}$/i.test(GA_MEASUREMENT_ID);
 
-  // Keep the app independent of analytics configuration and network failures.
   window.trackStyleRiftEvent = function() {};
 
   if (!isProductionHost || isPullRequestPreview || !hasValidMeasurementId) {
