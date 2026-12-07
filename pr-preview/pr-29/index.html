@@ -993,6 +993,7 @@
     }
 
     document.getElementById('close-install-dialog').addEventListener('click', function() {
+      trackAnalytics('button_click', { button_name: 'close_install_dialog' });
       installDialog.close();
     });
 
