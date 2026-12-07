@@ -120,7 +120,7 @@
       opacity: 0.78;
     }
 
-    .shirt-status[data-rarity="uncommon"],
+    .shirt-status[data-rarity="lucky"],
     .shirt-status[data-rarity="epic"],
     .shirt-status[data-rarity="legendary"] {
       opacity: 1;
@@ -140,9 +140,9 @@
     .app-title {
       margin: 2px 0 0;
       color: var(--text-color);
-      font-size: 1.35rem;
-      font-weight: 850;
-      letter-spacing: 0.11em;
+      font-size: clamp(2rem, 8vw, 2.65rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
     }
 
@@ -527,7 +527,6 @@
   <main class="app-shell">
     <section class="brand-section" aria-label="Style Rift">
       <img id="graphic-display" src="shirt1.png" alt="Style Rift shirt graphic">
-      <div id="shirt-status" class="shirt-status" data-rarity="common" aria-live="polite">Ready to roll</div>
       <h1 class="app-title">Style Rift</h1>
     </section>
 
@@ -546,12 +545,14 @@
         </div>
       </div>
 
+      <div id="shirt-status" class="shirt-status" data-rarity="common" aria-live="polite">Ready to roll</div>
+
       <button id="double-btn" class="double-btn" type="button" aria-pressed="false">Make it a double!</button>
     </section>
   </main>
 
   <footer class="footer">
-    <span>Style Rift · Created by Mack Cope</span>
+    <span><strong>Style Rift</strong> · Created by Mack Cope</span>
     <button id="share-button" class="share-button" type="button" aria-label="Share Style Rift">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -748,13 +749,15 @@
 
     function rollGraphic() {
       const graphics = [
-        { file: 'shirt7.gif', weight: 1, rarity: 'Legendary' },
-        { file: 'shirt6.gif', weight: 5, rarity: 'Epic' },
-        { file: 'shirt5.png', weight: 14, rarity: 'Uncommon' },
-        { file: 'shirt4.png', weight: 20, rarity: 'Common' },
-        { file: 'shirt3.png', weight: 20, rarity: 'Common' },
-        { file: 'shirt2.png', weight: 20, rarity: 'Common' },
-        { file: 'shirt1.png', weight: 20, rarity: 'Common' }
+        // Higher weights give rare shirts a better chance. The 200-point
+        // pool keeps the intended base odds at 2%, 8%, and 20%.
+        { file: 'shirt7.gif', weight: 4, rarity: 'Legendary' },
+        { file: 'shirt6.gif', weight: 16, rarity: 'Epic' },
+        { file: 'shirt5.png', weight: 40, rarity: 'Lucky' },
+        { file: 'shirt4.png', weight: 35, rarity: 'Common' },
+        { file: 'shirt3.png', weight: 35, rarity: 'Common' },
+        { file: 'shirt2.png', weight: 35, rarity: 'Common' },
+        { file: 'shirt1.png', weight: 35, rarity: 'Common' }
       ];
 
       const availableGraphics = graphics.filter(function(graphic) {
@@ -808,7 +811,7 @@
       setOptionControlsDisabled(true);
 
       try {
-        const animationDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3000;
+        const animationDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500;
         const animationInterval = 100;
         const startedAt = Date.now();
         let tick = 0;
