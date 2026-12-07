@@ -1,11 +1,12 @@
 // Increment this version whenever a precached app-shell asset changes.
-const CACHE_NAME = 'theme-randomizer-cache-v2';
+const CACHE_NAME = 'theme-randomizer-cache-v3';
 const CACHE_PREFIX = 'theme-randomizer-cache-';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './analytics.js',
   './shirt1.png',
   './shirt2.png',
   './shirt3.png',
