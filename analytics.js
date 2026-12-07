@@ -9,7 +9,7 @@
  * labels, not user IDs or form data. Keep personal information out of the theme feed.
  */
 (function initializeStyleRiftAnalytics() {
-  const GA_MEASUREMENT_ID = '';
+  const GA_MEASUREMENT_ID = 'G-QYWNMG49KG';
   const isProductionHost = window.location.hostname.toLowerCase() === 'stylerift.com';
   const isPullRequestPreview = /^\/pr-preview\//.test(window.location.pathname);
   const hasValidMeasurementId = /^G-[A-Z0-9]{6,}$/i.test(GA_MEASUREMENT_ID);
